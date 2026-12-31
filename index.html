@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>POS ร้านโมเดล</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="login" class="screen" hidden>
+    <h1>POS ร้านโมเดล</h1>
+    <form id="loginForm">
+      <label for="pin">ใส่ PIN ของร้าน</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <button type="submit">เข้าสู่ระบบ</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header>
+      <h1 id="title">หน้าแรก</h1>
+      <button id="logout" class="link">ออกจากระบบ</button>
+    </header>
+    <main>
+      <p id="content">กำลังเชื่อมต่อ…</p>
+    </main>
+    <nav>
+      <button data-tab="หน้าแรก" aria-current="page">หน้าแรก</button>
+      <button data-tab="ขาย">ขาย</button>
+      <button data-tab="คลังสินค้า">คลังสินค้า</button>
+    </nav>
+  </div>
+
+  <p id="message" role="status"></p>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

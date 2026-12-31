@@ -1,0 +1,20 @@
+:root { --main: #5B3DF5; --bg: #F6F5FD; --card: #fff; --text: #1F1A3D; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 'Noto Sans Thai', sans-serif; }
+h1 { font-size: 1.4rem; margin: 0; }
+input, button { font: inherit; }
+button { min-height: 52px; border: 0; border-radius: 12px; background: var(--main); color: #fff; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .5; }
+:focus-visible { outline: 3px solid #FFB020; outline-offset: 2px; }
+.screen { max-width: 360px; margin: 0 auto; padding: 18vh 24px 24px; }
+form { display: grid; gap: 12px; margin-top: 24px; }
+input { min-height: 56px; border: 2px solid #D8D3F7; border-radius: 12px; padding: 8px 16px; text-align: center; font-size: 1.5rem; }
+header { display: flex; justify-content: space-between; align-items: center; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: var(--card); }
+.link { background: none; color: var(--main); min-height: 44px; }
+main { padding: 24px 16px 100px; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--card); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #E5E2F8; }
+nav button { flex: 1; background: none; color: #6B668A; }
+nav button[aria-current] { background: var(--main); color: #fff; }
+#message { position: fixed; left: 16px; right: 16px; bottom: 90px; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--text); color: #fff; text-align: center; }
+#message:empty { display: none; }
