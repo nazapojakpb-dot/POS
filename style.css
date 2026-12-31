@@ -77,3 +77,38 @@ dialog::backdrop { background: rgba(31,26,61,.5); backdrop-filter: blur(3px); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+
+/* ===== ธีม "โต๊ะประกอบโมเดล" ===== */
+:root { --ink: #1F1A3D; --hot: #FF7A3D; --mint: #19C6B4; }
+body::before { content: ""; position: fixed; inset: -240px 0 0 -240px; z-index: -1; background: url(bg.svg); animation: drift 30s linear infinite; }
+header { background: linear-gradient(#ffffff1a 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, #ffffff1a 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(120deg, #2B1C78, #5B3DF5, #9B4DFF, #5B3DF5); background-size: 22px 22px, 22px 22px, 300% 100%; animation: flow 10s ease-in-out infinite alternate; }
+header::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--hot), var(--mint)); }
+.card { background: #ffffffe0; backdrop-filter: blur(8px); border: 1px solid #fff; }
+button { position: relative; overflow: hidden; }
+@media (hover: hover) { button:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-2px); } button.item:hover { box-shadow: 0 12px 26px #5B3DF533; } }
+.item img { border-radius: 12px; background: #EDE9FF; }
+[data-pay]::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, #ffffff55 50%, transparent 65%); animation: sweep 2.6s ease-in-out infinite; }
+[data-pay="transfer"] { background: linear-gradient(135deg, #0E9F92, var(--mint)); }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .3; pointer-events: none; animation: ripple .55s ease-out forwards; }
+.from-right { animation: fromR .3s ease-out; } .from-left { animation: fromL .3s ease-out; }
+main { overflow-x: clip; }
+/* หน้าเข้าสู่ระบบ */
+.screen { margin-top: 12vh; padding: 28px 24px; width: calc(100% - 32px); background: #ffffffd9; backdrop-filter: blur(12px); border-radius: 28px; box-shadow: 0 24px 60px #2B1C7833; text-align: center; animation: up .5s ease-out; }
+.screen::before, #splash i { content: ""; display: block; width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 22px; background: url(icon-192.png) center / cover; }
+.screen::before { animation: float 3s ease-in-out infinite; }
+/* หน้าโหลดตอนเปิดแอป */
+#splash { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; background: linear-gradient(150deg, #2B1C78, #5B3DF5 60%, #9B4DFF); color: #fff; font-weight: 700; transition: opacity .4s, visibility .4s; animation: bye .1s 6s forwards; }
+#splash i { animation: float 1.2s ease-in-out infinite; font-style: normal; }
+#splash b { width: 160px; height: 6px; margin-top: 16px; border-radius: 6px; background: linear-gradient(90deg, var(--hot), var(--mint)) no-repeat #fff3; background-size: 40% 100%; animation: load 1s ease-in-out infinite alternate; }
+#splash.done { opacity: 0; visibility: hidden; }
+.busy::after { border-color: #DCD5FF; border-top-color: var(--hot); border-bottom-color: var(--mint); }
+.bit { position: fixed; z-index: 11; width: 12px; height: 12px; border-radius: 3px; pointer-events: none; }
+@keyframes drift { to { transform: translate(240px, 240px); } }
+@keyframes flow { to { background-position: 0 0, 0 0, 100% 0; } }
+@keyframes sweep { from { transform: translateX(-100%); } 60%, to { transform: translateX(100%); } }
+@keyframes ripple { from { transform: scale(0); } to { transform: scale(2.5); opacity: 0; } }
+@keyframes fromR { from { opacity: 0; transform: translateX(40px); } }
+@keyframes fromL { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes float { 50% { transform: translateY(-9px) rotate(4deg); } }
+@keyframes load { to { background-position: 100% 0; } }
+@keyframes bye { to { visibility: hidden; } }
