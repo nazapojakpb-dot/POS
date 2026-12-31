@@ -112,3 +112,49 @@ main { overflow-x: clip; }
 @keyframes float { 50% { transform: translateY(-9px) rotate(4deg); } }
 @keyframes load { to { background-position: 100% 0; } }
 @keyframes bye { to { visibility: hidden; } }
+
+/* ===== การ์ดแบบใหม่ ===== */
+.card { position: relative; background: #fff; backdrop-filter: none; border: 1px solid #E8E4FB; border-radius: 20px; padding: 16px; box-shadow: 0 2px 0 #D9D2FA, 0 14px 28px -14px #2B1C7855; }
+.card .row { align-items: baseline; padding: 6px 0; }
+.card .row + .row { border-top: 1px dashed #DDD8F5; }
+.card b { font-variant-numeric: tabular-nums; }
+
+/* สรุปยอดหน้าแรก: ช่องตัวเลข และกำไรเป็นพระเอก */
+.chips:has([data-range]) + .card { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; color: #fff; background: radial-gradient(circle at 100% 0, #B06CFF88, transparent 55%), linear-gradient(150deg, #24165F, #4A2FD0); }
+.chips:has([data-range]) + .card .row { flex-direction: column; gap: 0; padding: 10px 12px; border: 1px solid #ffffff26; border-radius: 14px; background: #ffffff14; }
+.chips:has([data-range]) + .card .row span { font-size: .85rem; color: #D9D2FF; }
+.chips:has([data-range]) + .card b { font-size: 1.35rem; }
+.chips:has([data-range]) + .card .row:last-child { grid-column: 1 / -1; background: linear-gradient(120deg, #FF7A3D, #FF4D7D); border: 0; }
+.chips:has([data-range]) + .card .row:last-child span { color: #fff; }
+.chips:has([data-range]) + .card .row:last-child b { font-size: 2.1rem; line-height: 1.3; }
+
+/* รายวัน */
+details.card summary { display: flex; justify-content: space-between; list-style: none; min-height: 32px; }
+details.card summary::-webkit-details-marker { display: none; }
+details.card summary::after { content: "+"; width: 30px; height: 30px; line-height: 28px; text-align: center; border-radius: 10px; background: #EDE9FF; color: var(--main); font-size: 1.3rem; transition: transform .25s; }
+details.card[open] summary::after { transform: rotate(45deg); }
+details.card button { width: 100%; margin-top: 8px; }
+
+/* ประวัติการขาย และรายการในตะกร้า: แถบสีบอกสถานะ */
+.card.ok, .card.void, .card:has([data-del]) { border-left: 6px solid var(--mint); }
+.card:has([data-del]) { border-left-color: var(--main); }
+.card.void { border-left-color: #FF4D7D; background: #FFF5F7; }
+.card.ok > .row b, .card:has([data-del]) .row b { font-size: 1.25rem; color: var(--main); }
+
+/* ยอดรวมก่อนรับเงิน: ใบเสร็จขอบหยัก */
+.card:has(+ .chips [data-pay]) { border: 0; border-radius: 20px 20px 0 0; margin-bottom: 8px; background: #FFFDF6; }
+.card:has(+ .chips [data-pay])::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: linear-gradient(135deg, #FFFDF6 50%, transparent 50%) 0 0 / 16px 100%, linear-gradient(225deg, #FFFDF6 50%, transparent 50%) 0 0 / 16px 100%; }
+.card:has(+ .chips [data-pay]) .row:last-child b { font-size: 1.9rem; color: var(--main); }
+
+/* สินค้าในคลัง: การ์ดรูปใหญ่ 2 คอลัมน์ */
+#list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+button.item { flex-direction: column; gap: 2px; padding: 8px 8px 12px; line-height: 1.4; }
+.item .pic { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 8px; border-radius: 14px; overflow: hidden; background: url(bg.svg) center / 200%, linear-gradient(145deg, #F1EEFF, #DCD4FF); }
+.item .pic img { width: 100%; height: 100%; border-radius: 0; background: none; transition: transform .35s; }
+.item:hover .pic img, .item:active .pic img { transform: scale(1.08); }
+.item .stock { position: absolute; top: 16px; left: 16px; padding: 0 10px; border-radius: 99px; background: #0E7F74; color: #fff; font-size: .75rem; font-weight: 700; }
+.item .stock.low { background: #B84A0E; }
+.item .stock.out { background: #C4204F; }
+.item .name { font-weight: 700; padding: 0 4px; overflow-wrap: anywhere; }
+.item small { padding: 0 4px; color: #6B668A; }
+.item b { margin-top: auto; padding: 4px 4px 0; font-size: 1.3rem; color: var(--main); }

@@ -194,7 +194,7 @@ function stock() {
   $('content').innerHTML = `<div class="chips"><button id="add">เพิ่มสินค้า</button><button id="settings" class="alt">ทุนของจุกจิก ${pct}%</button></div><input id="q" placeholder="ค้นหาชื่อหรือรหัส"><div id="list"></div>`;
   const list = () => {
     const q = $('q').value.toLowerCase();
-    $('list').innerHTML = products.filter((p) => (p.name + p.id).toLowerCase().includes(q)).map((p) => `<button class="card item" data-id="${esc(p.id)}">${img(p)}<span>${esc(p.name)}<br>${esc(p.id)} ${baht(p.price)} เหลือ ${p.stock}</span></button>`).join('');
+    $('list').innerHTML = products.filter((p) => (p.name + p.id).toLowerCase().includes(q)).map((p) => `<button class="card item" data-id="${esc(p.id)}"><span class="pic">${img(p)}</span><span class="stock${p.stock <= 0 ? ' out' : p.stock <= 2 ? ' low' : ''}">${p.stock > 0 ? `เหลือ ${p.stock}` : 'หมด'}</span><span class="name">${esc(p.name)}</span><small>${esc(p.id)}</small><b>${baht(p.price)}</b></button>`).join('');
     on('[data-id]', (d) => detail(products.find((p) => p.id === d.id)));
   };
   $('q').oninput = list;
