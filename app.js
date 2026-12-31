@@ -5,7 +5,36 @@ const img = (p) => p.imageFileId ? `<img src="https://drive.google.com/thumbnail
 let tab = 'home', range = 'today', products = [], pct = 0, messageTimer, scanner;
 let cart = JSON.parse(localStorage.getItem('cart') || 'null') || newCart();
 function newCart() { return { saleId: crypto.randomUUID(), items: [], pending: null }; }
-function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
+function badge() {
+  const b = document.querySelector('nav [data-tab="sell"]');
+  cart.items.length ? b.dataset.count = cart.items.length : delete b.dataset.count;
+}
+function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); badge(); }
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function enter() {
+  if (calm()) return;
+  [...$('content').children].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 300, delay: Math.min(i, 8) * 50, easing: 'ease-out', fill: 'backwards' }));
+}
+function countUp() {
+  $('content').querySelectorAll('[data-count]').forEach((el) => {
+    const end = Number(el.dataset.count), start = performance.now();
+    const step = (t) => {
+      const k = calm() ? 1 : Math.min(1, Math.max(0, t - start) / 600);
+      el.textContent = baht(k < 1 ? Math.round(end * (1 - (1 - k) ** 3)) : end);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+function celebrate(total) {
+  const el = document.body.appendChild(document.createElement('div'));
+  el.className = 'success';
+  el.innerHTML = `<svg viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="26" cy="26" r="23"/><path d="M14 27l8 8 16-17"/></svg>ขายสำเร็จ ${baht(total)}`;
+  el.onclick = () => el.remove();
+  setTimeout(() => el.remove(), 1600);
+  navigator.vibrate?.(80);
+}
 
 function showMessage(text) {
   ($('sheet').open ? $('sheet') : document.body).append($('message'));
@@ -69,7 +98,7 @@ async function home() {
   const stats = (list, days) => {
     const net = sum(list, 'netTotal'), fee = days.reduce((a, d) => a + (data.fees[d] || 0), 0);
     return [['ยอดขาย', net], ['ยอดที่ลด', sum(list, 'discount')], ['ค่าล็อก', fee], ['ยอดสรุป', net - fee], ['กำไรสุทธิ', net - sum(list, 'costTotal') - fee]]
-      .map(([k, v]) => `<div class="row"><span>${k}</span><b>${baht(v)}</b></div>`).join('');
+      .map(([k, v]) => `<div class="row"><span>${k}</span><b data-count="${v}">${baht(v)}</b></div>`).join('');
   };
   const names = { today: 'วันนี้', yesterday: 'เมื่อวาน', week: '7 วัน', month: 'เดือนนี้' };
   $('content').innerHTML = `<div class="chips">${Object.entries(names).map(([k, v]) => `<button data-range="${k}" class="${k === range ? '' : 'alt'}">${v}</button>`).join('')}</div>
@@ -77,6 +106,7 @@ async function home() {
     ${data.days.map((d) => `<details class="card"><summary>${d}</summary>${stats(good.filter((s) => s.createdAt.startsWith(d)), [d])}<button class="alt" data-fee="${d}">กรอกค่าล็อก</button></details>`).join('')}
     <h2>รายการขาย</h2>${data.sales.map((s) => `<div class="card ${s.status}"><div class="row"><span>${s.createdAt.slice(5, 16)} ${s.payMethod === 'cash' ? 'เงินสด' : 'โอน'}</span><b>${baht(s.netTotal)}</b></div>
     ${s.items.map((i) => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${s.status === 'ok' ? `<button class="alt" data-void="${esc(s.saleId)}">ยกเลิกบิล</button>` : 'ยกเลิกแล้ว'}</div>`).join('') || '<p>ยังไม่มีรายการ</p>'}`;
+  countUp();
   on('[data-range]', (d) => run(() => { range = d.range; return home(); }));
   on('[data-fee]', (d) => sheet(`<h2>ค่าล็อก ${d.fee}</h2>${field('บาท', 'v', data.fees[d.fee] ?? '')}<button>บันทึก</button>`,
     async (f) => { await api('fee', { date: d.fee, lockFee: f.get('v') }); closeSheet(); await home(); }));
@@ -84,7 +114,10 @@ async function home() {
 }
 
 /* ขาย */
-function addItem(item, at = cart.items.length) { cart.items.splice(at, 1, item); saveCart(); closeSheet(); sell(); }
+function addItem(item, at = cart.items.length) { cart.items.splice(at, 1, item); saveCart(); closeSheet(); sell();
+  if (!calm()) $('content').querySelectorAll(':scope > .card')[at]?.animate([{ transform: 'translateX(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 350, easing: 'ease-out' });
+  countUp();
+}
 function pick(p, at) {
   const inCart = cart.items.filter((i, n) => i.id === p.id && n !== at).reduce((a, i) => a + i.qty, 0);
   const left = p.stock - inCart;
@@ -117,7 +150,7 @@ function sell() {
   const locked = cart.pending;
   $('content').innerHTML = `${locked ? '<p class="card">บิลนี้ยังไม่รู้ผล กดส่งอีกครั้ง ระบบจะไม่บันทึกซ้ำ</p>' : '<div class="chips"><button id="scan">สแกนโมเดล</button><button id="poster">โปสเตอร์</button><button id="acc">ของจุกจิก</button></div>'}
     ${cart.items.map((i, n) => `<div class="card"><div class="row"><span>${esc(i.name)} × ${i.qty}</span><b>${baht(lines[n].net)}</b></div>${locked ? '' : `<div class="chips">${i.id === 'ACC' ? '' : `<button class="alt" data-edit="${n}">แก้จำนวน</button>`}<button class="alt" data-del="${n}">ลบ</button></div>`}</div>`).join('')}
-    ${cart.items.length ? `<div class="card"><div class="row"><span>ราคาเต็ม</span>${baht(full)}</div><div class="row"><span>ส่วนลด</span>${baht(full - net)}</div><div class="row"><span>ยอดสุทธิ</span><b>${baht(net)}</b></div></div>
+    ${cart.items.length ? `<div class="card"><div class="row"><span>ราคาเต็ม</span>${baht(full)}</div><div class="row"><span>ส่วนลด</span>${baht(full - net)}</div><div class="row"><span>ยอดสุทธิ</span><b data-count="${net}">${baht(net)}</b></div></div>
     <div class="chips">${locked ? `<button data-pay="${locked}">ส่งอีกครั้ง</button>` : '<button data-pay="cash">ขาย: เงินสด</button><button data-pay="transfer">ขาย: โอน</button>'}</div>` : '<p>ตะกร้าว่าง</p>'}`;
   if (!locked) {
     $('scan').onclick = scan;
@@ -128,7 +161,13 @@ function sell() {
     $('acc').onclick = () => sheet(`<h2>ของจุกจิก</h2>${field('ยอดที่ขายได้ (บาท)', 'v', '', 'number', 'required min="1" step="any"')}<button>ใส่ตะกร้า</button>`,
       (f) => addItem({ id: 'ACC', name: 'ของจุกจิก', qty: 1, total: Number(f.get('v')) }));
   }
-  on('[data-del]', (d) => { cart.items.splice(d.del, 1); saveCart(); sell(); });
+  on('[data-del]', (d) => run(async () => {
+    const card = $('content').querySelectorAll(':scope > .card')[d.del];
+    if (!calm()) await card.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-100%)' }], { duration: 250, fill: 'forwards' }).finished;
+    cart.items.splice(d.del, 1);
+    saveCart();
+    if (tab === 'sell') sell();
+  }));
   on('[data-edit]', (d) => {
     const item = cart.items[d.edit], p = products.find((x) => x.id === item.id);
     if (p) pick(p, Number(d.edit));
@@ -144,7 +183,7 @@ function sell() {
     }
     cart = newCart();
     saveCart();
-    showMessage('บันทึกการขายแล้ว');
+    celebrate(net);
     sell();
     await load();
   }));
@@ -215,9 +254,10 @@ function show(name) {
   tab = name;
   document.querySelectorAll('nav button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.tab === name));
   $('title').textContent = { home: 'หน้าแรก', sell: 'ขาย', stock: 'คลังสินค้า' }[name];
-  $('content').innerHTML = '<p>กำลังโหลด…</p>';
-  if (name === 'home') return run(home);
+  $('content').innerHTML = '<div class="skeleton"></div>'.repeat(3);
+  if (name === 'home') return run(async () => { await home(); enter(); });
   ({ sell, stock })[name]();
+  enter();
 }
 function showLogin() {
   localStorage.removeItem('token');
@@ -229,12 +269,18 @@ async function showApp() {
   $('login').hidden = true;
   $('app').hidden = false;
   await run(load);
+  badge();
   show('home');
 }
 $('loginForm').onsubmit = (e) => {
   e.preventDefault();
   run(async () => {
-    const { token } = await api('login', { pin: $('pin').value });
+    let token;
+    try { ({ token } = await api('login', { pin: $('pin').value })); }
+    catch (error) {
+      if (!calm()) $('pin').animate({ transform: ['none', 'translateX(-12px)', 'translateX(12px)', 'translateX(-8px)', 'none'] }, 350);
+      throw error;
+    }
     localStorage.setItem('token', token);
     $('pin').value = '';
     setTimeout(showApp);
